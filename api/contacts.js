@@ -1,5 +1,3 @@
-const { get, put } = require("@vercel/blob");
-
 const CURRENT_PATH = "contacts/current.json";
 const BACKUP_PREFIX = "contacts/backups/";
 
@@ -48,20 +46,11 @@ module.exports = async function handler(req, res) {
 };
 
 async function readContacts() {
-  const existing = await get(CURRENT_PATH, { access: "private" });
-  if (existing.statusCode === 200 && existing.url) {
-    const response = await fetch(existing.url, {
-      headers: {
-        Authorization: `Bearer ${process.env.BLOB_READ_WRITE_TOKEN}`
-      },
-      cache: "no-store"
-    });
-
-    if (response.ok) {
-      const parsed = await response.json();
-      if (Array.isArray(parsed) && parsed.length) {
-        return parsed;
-      }
+  const existing = await getRepoFile(CURRENT_PATH);
+  if (existing.ok) {
+    const parsed = JSON.parse(existing.content);
+    if (Array.isArray(parsed) && parsed.length) {
+      return parsed;
     }
   }
 
@@ -74,17 +63,70 @@ async function writeContacts(contacts) {
   const body = JSON.stringify(safeContacts, null, 2);
   const timestamp = new Date().toISOString().replaceAll(":", "-").replace(".", "-");
 
-  await put(CURRENT_PATH, body, {
-    access: "private",
-    allowOverwrite: true,
-    contentType: "application/json",
-    cacheControlMaxAge: 60
+  await putRepoFile(CURRENT_PATH, body, "Update outreach CRM contacts");
+  await putRepoFile(`${BACKUP_PREFIX}${timestamp}.json`, body, `Backup outreach CRM contacts ${timestamp}`);
+}
+
+async function getRepoFile(path) {
+  const response = await fetch(repoUrl(path), {
+    headers: githubHeaders()
   });
 
-  await put(`${BACKUP_PREFIX}${timestamp}.json`, body, {
-    access: "private",
-    addRandomSuffix: false,
-    contentType: "application/json",
-    cacheControlMaxAge: 60
+  if (response.status === 404) {
+    return { ok: false };
+  }
+
+  if (!response.ok) {
+    throw new Error(`GitHub read failed with status ${response.status}.`);
+  }
+
+  const payload = await response.json();
+  return {
+    ok: true,
+    sha: payload.sha,
+    content: Buffer.from(payload.content, "base64").toString("utf8")
+  };
+}
+
+async function putRepoFile(path, content, message) {
+  const existing = await getRepoFile(path);
+  const response = await fetch(repoUrl(path), {
+    method: "PUT",
+    headers: githubHeaders(),
+    body: JSON.stringify({
+      message,
+      content: Buffer.from(content, "utf8").toString("base64"),
+      sha: existing.ok ? existing.sha : undefined
+    })
   });
+
+  if (!response.ok) {
+    const errorText = await response.text();
+    throw new Error(`GitHub write failed: ${response.status} ${errorText}`);
+  }
+}
+
+function repoUrl(path) {
+  const owner = process.env.DATA_REPO_OWNER;
+  const repo = process.env.DATA_REPO;
+
+  if (!owner || !repo) {
+    throw new Error("Missing data repo configuration.");
+  }
+
+  return `https://api.github.com/repos/${owner}/${repo}/contents/${path}`;
+}
+
+function githubHeaders() {
+  const token = process.env.GITHUB_TOKEN;
+  if (!token) {
+    throw new Error("Missing GITHUB_TOKEN environment variable.");
+  }
+
+  return {
+    Authorization: `Bearer ${token}`,
+    Accept: "application/vnd.github+json",
+    "Content-Type": "application/json",
+    "User-Agent": "outreach-crm"
+  };
 }

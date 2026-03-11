@@ -23,6 +23,6 @@ Double-click `start-outreach-crm.bat` to launch the server and open the app.
 
 ## Hosted Deploy
 
-The deployed version is intended for Vercel and uses a private Vercel Blob store via `api/contacts.js`.
-That hosted path keeps the same contacts API and writes timestamped backups in Blob storage on every save.
-If Blob is not linked yet, the frontend falls back to browser-local storage so the hosted UI still works.
+The deployed version is intended for Vercel and uses a private GitHub data repo via `api/contacts.js`.
+That hosted path keeps the same contacts API and writes timestamped backups on every save.
+If the server-side repo config is missing, the frontend falls back to browser-local storage so the hosted UI still works.
