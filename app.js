@@ -313,7 +313,6 @@ async function persistContacts() {
     await window.crm.persistContacts(contacts);
   } catch {
     saveContacts();
-    throw new Error("Failed to persist contacts.");
   }
 }
 
