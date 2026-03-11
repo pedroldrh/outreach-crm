@@ -1,0 +1,20 @@
+[
+  {
+    "id": "sample-wacona-contact",
+    "firmName": "Wacona Capital",
+    "contactName": "Joel Carter",
+    "title": "Managing Partner",
+    "email": "admin@waconacapital.com",
+    "city": "Charlottesville",
+    "state": "VA",
+    "status": "Not Contacted",
+    "sharedConnection": "W&L alumni",
+    "dateFirstSent": "",
+    "lastContactDate": "",
+    "followUpDue": "",
+    "callDate": "",
+    "sourceLink": "https://www.waconacapital.com/",
+    "whyThisFirm": "Lower middle market focus and direct Washington and Lee connection.",
+    "notes": "Lead with the W&L connection, note your buy-side interest, and ask for a brief conversation."
+  }
+]

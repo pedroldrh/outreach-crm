@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Outreach CRM</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div>
+        <p class="eyebrow">Private Markets</p>
+        <h1>Outreach CRM</h1>
+        <p class="sidebar-copy">Track firms, contacts, emails, follow-ups, and conversations in one local workspace.</p>
+      </div>
+
+      <div class="stats-grid" id="statsGrid">
+        <article class="stat-card">
+          <span>Total Contacts</span>
+          <strong id="statTotal">0</strong>
+        </article>
+        <article class="stat-card">
+          <span>Sent</span>
+          <strong id="statSent">0</strong>
+        </article>
+        <article class="stat-card">
+          <span>Replies</span>
+          <strong id="statReplies">0</strong>
+        </article>
+        <article class="stat-card">
+          <span>Follow-Ups Due</span>
+          <strong id="statDue">0</strong>
+        </article>
+      </div>
+
+      <section class="panel">
+        <div class="panel-header">
+          <h2>Filters</h2>
+          <button type="button" class="ghost-button" id="resetFiltersButton">Reset</button>
+        </div>
+        <label>
+          Status
+          <select id="statusFilter">
+            <option value="">All</option>
+          </select>
+        </label>
+        <label>
+          Search
+          <input id="searchInput" type="search" placeholder="Firm, person, city, email">
+        </label>
+        <label>
+          Follow-Up
+          <select id="followUpFilter">
+            <option value="">All</option>
+            <option value="due">Due</option>
+            <option value="upcoming">Upcoming</option>
+            <option value="none">None set</option>
+          </select>
+        </label>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header">
+          <h2>Data</h2>
+        </div>
+        <div class="button-stack">
+          <button type="button" id="exportButton">Export CSV</button>
+          <label class="secondary-button file-button">
+            Import CSV
+            <input id="importInput" type="file" accept=".csv">
+          </label>
+          <button type="button" class="ghost-button" id="seedButton">Load Sample Data</button>
+        </div>
+      </section>
+    </aside>
+
+    <main class="main-content">
+      <section class="hero-card">
+        <div>
+          <p class="eyebrow">Workflow</p>
+          <h2>Keep every email and follow-up organized.</h2>
+          <p>Use one row per person. Track outreach date, follow-up date, resume status, call requests, and notes.</p>
+        </div>
+        <button type="button" id="newContactButton">New Contact</button>
+      </section>
+
+      <section class="panel form-panel">
+        <div class="panel-header">
+          <h2 id="formTitle">Add Contact</h2>
+          <button type="button" class="ghost-button" id="clearFormButton">Clear</button>
+        </div>
+        <form id="contactForm">
+          <input type="hidden" id="contactId">
+          <div class="form-grid">
+            <label>
+              Firm Name
+              <input id="firmName" name="firmName" type="text" required>
+            </label>
+            <label>
+              Contact Name
+              <input id="contactName" name="contactName" type="text" required>
+            </label>
+            <label>
+              Title
+              <input id="title" name="title" type="text" placeholder="Managing Partner">
+            </label>
+            <label>
+              Email
+              <input id="email" name="email" type="email">
+            </label>
+            <label>
+              City
+              <input id="city" name="city" type="text" placeholder="Charlottesville">
+            </label>
+            <label>
+              State
+              <input id="state" name="state" type="text" value="VA">
+            </label>
+            <label>
+              Status
+              <select id="status" name="status"></select>
+            </label>
+            <label>
+              Shared Connection
+              <input id="sharedConnection" name="sharedConnection" type="text" placeholder="W&L alumni">
+            </label>
+            <label>
+              Date First Sent
+              <input id="dateFirstSent" name="dateFirstSent" type="date">
+            </label>
+            <label>
+              Last Contact Date
+              <input id="lastContactDate" name="lastContactDate" type="date">
+            </label>
+            <label>
+              Follow-Up Due
+              <input id="followUpDue" name="followUpDue" type="date">
+            </label>
+            <label>
+              Call Date
+              <input id="callDate" name="callDate" type="date">
+            </label>
+            <label class="full-span">
+              Source Link
+              <input id="sourceLink" name="sourceLink" type="url" placeholder="https://firmsite.com">
+            </label>
+            <label class="full-span">
+              Why This Firm
+              <textarea id="whyThisFirm" name="whyThisFirm" rows="2" placeholder="Lower middle market focus, founder-owned businesses, W&L connection..."></textarea>
+            </label>
+            <label class="full-span">
+              Notes
+              <textarea id="notes" name="notes" rows="4" placeholder="Exact email sent, response summary, follow-up angle, personal details..."></textarea>
+            </label>
+          </div>
+          <div class="form-actions">
+            <button type="submit" id="saveButton">Save Contact</button>
+            <button type="button" class="secondary-button" id="deleteButton" hidden>Delete</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="panel table-panel">
+        <div class="panel-header">
+          <h2>Contacts</h2>
+          <span id="tableCount">0 contacts</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Firm</th>
+                <th>Contact</th>
+                <th>Status</th>
+                <th>First Sent</th>
+                <th>Follow-Up</th>
+                <th>Connection</th>
+              </tr>
+            </thead>
+            <tbody id="contactsTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <template id="rowTemplate">
+    <tr>
+      <td class="firm-cell"></td>
+      <td class="contact-cell"></td>
+      <td class="status-cell"></td>
+      <td class="date-first-sent"></td>
+      <td class="follow-up-cell"></td>
+      <td class="connection-cell"></td>
+    </tr>
+  </template>
+
+  <script src="crm.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
